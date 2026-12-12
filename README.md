@@ -51,6 +51,29 @@ Yugen tells syntax apart by shades of grey. The variants keep the grey canvas, t
 | Suna (砂, sand) | `yugen-suna` | `#C6B693` | `#9D7F6E` |
 | Sumi (墨, ink) | `yugen-sumi` | `#FAFAFA` italic | `#8A8A8A`, `function` and `return` in `#A9A9A9` |
 
+Each screenshot shows part of Yugen's own `lua/yugen/init.lua` next to a TypeScript file with types, enums, classes and imports.
+
+<details>
+<summary>Yugen</summary>
+
+![Yugen](./_assets/variants/yugen.png)
+
+</details>
+
+<details>
+<summary>Yugen Suna</summary>
+
+![Yugen Suna](./_assets/variants/yugen-suna.png)
+
+</details>
+
+<details>
+<summary>Yugen Sumi</summary>
+
+![Yugen Sumi](./_assets/variants/yugen-sumi.png)
+
+</details>
+
 Load a variant by name:
 
 ```lua
