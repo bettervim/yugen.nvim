@@ -78,7 +78,7 @@ function M.get(config)
 
     Constant = { fg = p.color200 },
     String = { fg = p.primary },
-    Character = { fg = p.success },
+    Character = { fg = p.color200 },
     Number = { fg = p.primary },
     Boolean = { fg = p.primary },
     Float = { fg = p.primary },
