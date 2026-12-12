@@ -74,7 +74,8 @@ require('yugen').setup({
   variant = 'mine',
   variants = {
     mine = {
-      syntax = { type = '#B3CDE0', constructor = '#B3CDE0', keyword = '#8695A3' },
+      -- Yugen with brighter keywords and italic types
+      syntax = { keyword = '#8A8A8A' },
       styles = { type = 'italic' },
     },
   },
