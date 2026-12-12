@@ -2,6 +2,7 @@ local M = {}
 
 function M.get(config)
   local p = require 'yugen.palette'
+  local s = require('yugen.spec').get(p)
 
   local theme = {}
   local groups = config.groups or {}
@@ -91,13 +92,13 @@ function M.get(config)
     Repeat = { fg = p.color200 },
     Label = { fg = p.color200 },
     Operator = { fg = p.color400 },
-    Keyword = { fg = p.color400 },
+    Keyword = { fg = s.syntax.keyword },
     Exception = { fg = p.color200 },
 
     PreProc = { fg = p.color200 },
     Include = { fg = p.primary },
 
-    Type = { fg = p.color300 },
+    Type = { fg = s.syntax.type },
 
     Special = { fg = p.color200 },
     Tag = { fg = p.primary },
@@ -151,7 +152,7 @@ function M.get(config)
     ['@constant.falsy'] = { fg = p.primary },
     ['@constant.rescript'] = { fg = p.primary },
     ['@constant'] = { link = 'Constant' },
-    ['@constructor'] = { fg = p.color500 },
+    ['@constructor'] = { fg = s.syntax.constructor },
     ['field'] = { fg = p.color200 },
     ['@function.builtin'] = { fg = p.color300 },
     ['@function'] = { link = 'Function' },
@@ -159,9 +160,9 @@ function M.get(config)
     TSInclude = { fg = p.color200 },
     ['@keyword.rescript'] = { fg = p.primary },
     ['@keyword'] = { link = 'Keyword' },
-    ['@keyword.return'] = { fg = p.color300 },
-    ['@keyword.function'] = { fg = p.color300 },
-    ['@keyword.operator'] = { fg = p.color400 },
+    ['@keyword.return'] = { fg = s.syntax.keyword_flow },
+    ['@keyword.function'] = { fg = s.syntax.keyword_flow },
+    ['@keyword.operator'] = { fg = s.syntax.keyword },
     ['@label'] = { fg = p.color500 },
     ['@method'] = { fg = p.primary },
     ['@operator'] = { fg = p.color400 },
@@ -182,13 +183,13 @@ function M.get(config)
     TSURI = { fg = groups.link },
 
     -- tsx
-    ['@keyword.export.tsx'] = { fg = p.color400 },
-    ['@keyword.import.tsx'] = { fg = p.color400 },
+    ['@keyword.export.tsx'] = { fg = s.syntax.keyword },
+    ['@keyword.import.tsx'] = { fg = s.syntax.keyword },
     ['@import.identifier.tsx'] = { fg = p.color300 },
 
     -- typescript
-    ['@keyword.export.typescript'] = { fg = p.color400 },
-    ['@keyword.import.typescript'] = { fg = p.color400 },
+    ['@keyword.export.typescript'] = { fg = s.syntax.keyword },
+    ['@keyword.import.typescript'] = { fg = s.syntax.keyword },
     ['@import.identifier.typescript'] = { fg = p.color300 },
     typescriptVariable = { fg = p.color200 },
     typescriptExport = { fg = p.color200 },
