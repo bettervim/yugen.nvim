@@ -1,0 +1,53 @@
+{
+  "$schema": "./schema.json",
+  "mode": "light",
+  "colors": {
+    "cream": "#FFF5E6",
+    "linen": "#F7EBD9",
+    "sand": "#EFE1CE",
+    "clay": "#726256",
+    "umber": "#594C42",
+    "ink": "#342D29",
+    "espresso": "#241F1B",
+    "peach": "#FFBE89",
+    "copper": "#994D22",
+    "moss": "#42664D",
+    "ochre": "#805900",
+    "brick": "#AA3939",
+    "slate": "#475B7A",
+    "plum": "#804963",
+    "teal": "#346162"
+  },
+  "roles": {
+    "surface.canvas": "cream",
+    "surface.panel": "linen",
+    "surface.inset": "linen",
+    "surface.raised": "sand",
+    "border.subtle": "sand",
+    "border.strong": "clay",
+    "text.strong": "espresso",
+    "text.primary": "ink",
+    "text.secondary": "umber",
+    "text.dim": "umber",
+    "text.comment": "clay",
+    "accent.text": "copper",
+    "accent.fill": "peach",
+    "accent.on_fill": "ink",
+    "selection.background": "sand",
+    "selection.foreground": "ink",
+    "cursor.background": "espresso",
+    "cursor.foreground": "cream",
+    "diagnostic.error": "brick",
+    "diagnostic.success": "moss",
+    "diagnostic.warning": "ochre",
+    "syntax.type": "espresso",
+    "syntax.constructor": "espresso",
+    "syntax.keyword": "umber",
+    "syntax.keyword_flow": "umber",
+    "editor.placeholder": "peach"
+  },
+  "ansi": [
+    "espresso", "brick", "moss", "ochre", "slate", "plum", "teal", "cream",
+    "clay", "brick", "moss", "ochre", "slate", "plum", "teal", "linen"
+  ]
+}

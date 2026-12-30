@@ -1,2 +1,4 @@
 
 .luarc.json
+.venv/
+__pycache__/
