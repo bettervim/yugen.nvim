@@ -1,16 +1,12 @@
 local M = {}
 
--- Maps palette colours to the syntax roles the theme uses.
-function M.get(p)
-  return {
-    syntax = {
-      type = p.color300,
-      constructor = p.color500,
-      keyword = p.color400,
-      -- `function` and `return`
-      keyword_flow = p.color300,
-    },
-  }
+-- Each load owns its syntax and style tables, including the Classic defaults.
+-- on_colors can edit them without changing the next load.
+function M.get(p, style)
+  return vim.tbl_deep_extend('force', {
+    syntax = vim.deepcopy(p.syntax),
+    styles = {},
+  }, vim.deepcopy(style or {}))
 end
 
 return M
