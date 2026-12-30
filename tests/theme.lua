@@ -36,6 +36,8 @@ local function test()
     assert((vim.g[key] or ''):match('^#%x%x%x%x%x%x$'), key)
   end
 
+  dofile('tests/nvim/variants.lua')(check)
+
   -- Give each role a distinct value to detect accidental palette lookups.
   require('yugen.spec').get = function()
     return { syntax = {
