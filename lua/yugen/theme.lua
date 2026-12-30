@@ -1,24 +1,41 @@
 local M = {}
 
-function M.get(config)
-  local p = require 'yugen.palette'
+function M.get(config, variant, p, appearance)
+  p = p or require 'yugen.palette'
+  local s = require('yugen.spec').get(p, variant)
+  config.on_colors(s)
+  for role in pairs(p.syntax) do
+    assert(type(s.syntax[role]) == 'string', 'yugen: invalid syntax role ' .. role)
+  end
 
-  local theme = {}
+  local light = appearance == 'light'
   local groups = config.groups or {}
+  local sign = light and p.color500 or p.color600
+  local reference = light and p.selection_bg or p.color800
+  local deprecated = light and p.color500 or p.color700
   local styles = {
     italic = (config.disable_italics and p.none) or 'italic',
     vert_split = (config.bold_vert_split and groups.border) or p.none,
     background = (config.transparent and p.none) or groups.background,
     float_background = (config.transparent_statusline and p.none) or groups.panel,
   }
+  local attributes = {}
+  for attribute in ((s.styles or {}).type or ''):lower():gmatch('[^,%s]+') do
+    if not (attribute == 'italic' and config.disable_italics) then
+      attributes[#attributes + 1] = attribute
+    end
+  end
+  styles.type = #attributes > 0 and table.concat(attributes, ',') or nil
   styles.nc_background = (config.dim_nc_background and not config.transparent and groups.panel)
       or styles.background
 
-  theme = {
+  local normal = (config.highlight_groups or {}).Normal or { fg = p.color200, bg = styles.background }
+
+  local theme = {
     ColorColumn = { bg = p.placeholder },
     Conceal = { fg = p.color200, bg = p.none },
     CurSearch = { link = 'IncSearch' },
-    Cursor = { fg = p.color200, bg = p.placeholder },
+    Cursor = { fg = light and p.color800 or p.color200, bg = light and p.color100 or p.placeholder },
     CursorColumn = { bg = p.color800 },
     CursorLine = { bg = p.color600 },
     CursorLineNr = { fg = p.color300 },
@@ -43,13 +60,13 @@ function M.get(config)
     ModeMsg = { fg = p.color200 },
     MoreMsg = { fg = p.color200 },
     NonText = { fg = p.color500 },
-    Normal = { fg = p.color200, bg = styles.background },
+    Normal = normal,
     NormalFloat = { fg = p.color200, bg = styles.float_background },
     NormalNC = { fg = p.color200, bg = styles.nc_background },
     NvimInternalError = { fg = p.error, bg = p.color700 },
     Pmenu = { fg = p.color200, bg = p.color700 },
-    PmenuSbar = { bg = p.colo700 },
-    PmenuSel = { fg = p.color200, bg = p.color400 },
+    PmenuSbar = { bg = p.color700 },
+    PmenuSel = { fg = p.color200, bg = light and p.placeholder or p.color400 },
     PmenuThumb = { bg = p.color600 },
     Question = { fg = p.warning },
     RedrawDebugClear = { fg = p.color100, bg = p.warning },
@@ -58,9 +75,9 @@ function M.get(config)
     Search = { fg = p.color200, bg = p.color600 },
     SpecialKey = { fg = p.color200 },
     SpellBad = { sp = p.error, style = 'undercurl' },
-    SpellCap = { sp = p.blue1, style = 'undercurl' },
+    SpellCap = { sp = p.color300, style = 'undercurl' },
     SpellLocal = { sp = p.warning, style = 'undercurl' },
-    SpellRare = { sp = p.blue1, style = 'undercurl' },
+    SpellRare = { sp = p.color300, style = 'undercurl' },
     SignColumn = { fg = p.color200, bg = p.none },
     StatusLine = { fg = p.color200, bg = styles.float_background },
     StatusLineNC = { fg = p.color200, bg = styles.background },
@@ -71,14 +88,14 @@ function M.get(config)
     TabLineSel = { fg = p.color200, bg = p.color800 },
     Title = { fg = p.color200 },
     VertSplit = { fg = groups.border },
-    Visual = { fg = p.color200, bg = p.color600 },
+    Visual = { fg = p.selection_fg, bg = p.selection_bg },
     WarningMsg = { fg = p.warning },
     Whitespace = { fg = p.color700 },
     WildMenu = { link = 'IncSearch' },
 
     Constant = { fg = p.color200 },
     String = { fg = p.primary },
-    Character = { fg = p.successuccess },
+    Character = { fg = normal.fg },
     Number = { fg = p.primary },
     Boolean = { fg = p.primary },
     Float = { fg = p.primary },
@@ -91,13 +108,13 @@ function M.get(config)
     Repeat = { fg = p.color200 },
     Label = { fg = p.color200 },
     Operator = { fg = p.color400 },
-    Keyword = { fg = p.color400 },
+    Keyword = { fg = s.syntax.keyword },
     Exception = { fg = p.color200 },
 
     PreProc = { fg = p.color200 },
     Include = { fg = p.primary },
 
-    Type = { fg = p.color300 },
+    Type = { fg = s.syntax.type, style = styles.type },
 
     Special = { fg = p.color200 },
     Tag = { fg = p.primary },
@@ -150,8 +167,8 @@ function M.get(config)
     ['@constant.builtin'] = { fg = p.color300 },
     ['@constant.falsy'] = { fg = p.primary },
     ['@constant.rescript'] = { fg = p.primary },
-    ['@constant'] = { link = ' Constant' },
-    ['@constructor'] = { fg = p.color500 },
+    ['@constant'] = { link = 'Constant' },
+    ['@constructor'] = { fg = s.syntax.constructor, style = styles.type },
     ['field'] = { fg = p.color200 },
     ['@function.builtin'] = { fg = p.color300 },
     ['@function'] = { link = 'Function' },
@@ -159,12 +176,12 @@ function M.get(config)
     TSInclude = { fg = p.color200 },
     ['@keyword.rescript'] = { fg = p.primary },
     ['@keyword'] = { link = 'Keyword' },
-    ['@keyword.return'] = { fg = p.color300 },
-    ['@keyword.function'] = { fg = p.color300 },
-    ['@keyword.operator'] = { fg = p.color400 },
+    ['@keyword.return'] = { fg = s.syntax.keyword_flow },
+    ['@keyword.function'] = { fg = s.syntax.keyword_flow },
+    ['@keyword.operator'] = { fg = s.syntax.keyword },
     ['@label'] = { fg = p.color500 },
     ['@method'] = { fg = p.primary },
-    ['@operator'] = { fg = 'color400' },
+    ['@operator'] = { fg = p.color400 },
     ['@parameter'] = { fg = p.color200 },
     ['@property'] = { fg = p.color300 },
     ['@punctuation.delimiter'] = { fg = groups.punctuation },
@@ -182,13 +199,13 @@ function M.get(config)
     TSURI = { fg = groups.link },
 
     -- tsx
-    ['@keyword.export.tsx'] = { fg = p.color400 },
-    ['@keyword.import.tsx'] = { fg = p.color400 },
+    ['@keyword.export.tsx'] = { fg = s.syntax.keyword },
+    ['@keyword.import.tsx'] = { fg = s.syntax.keyword },
     ['@import.identifier.tsx'] = { fg = p.color300 },
 
     -- typescript
-    ['@keyword.export.typescript'] = { fg = p.color400 },
-    ['@keyword.import.typescript'] = { fg = p.color400 },
+    ['@keyword.export.typescript'] = { fg = s.syntax.keyword },
+    ['@keyword.import.typescript'] = { fg = s.syntax.keyword },
     ['@import.identifier.typescript'] = { fg = p.color300 },
     typescriptVariable = { fg = p.color200 },
     typescriptExport = { fg = p.color200 },
@@ -207,9 +224,9 @@ function M.get(config)
     luaTSConstructor = { fg = p.color200 },
 
     -- vim.lsp.buf.document_highlight()
-    LspReferenceText = { bg = p.color800 },
-    LspReferenceRead = { bg = p.color800 },
-    LspReferenceWrite = { bg = p.color8000 },
+    LspReferenceText = { bg = reference },
+    LspReferenceRead = { bg = reference },
+    LspReferenceWrite = { bg = reference },
 
     -- lsp-highlight-codelens
     LspCodeLens = { fg = p.color200 },
@@ -217,7 +234,7 @@ function M.get(config)
 
     -- lewis6991/gitsigns.nvim
     GitSignsAdd = { fg = groups.git_add },
-    GitSignsChange = { fg = groups.git_change },
+    GitSignsChange = { fg = groups.git_change or sign },
     GitSignsDelete = { fg = groups.git_delete },
     SignAdd = { link = 'GitSignsAdd' },
     SignChange = { link = 'GitSignsChange' },
@@ -241,9 +258,9 @@ function M.get(config)
     NvimTreeFolderIcon = { fg = p.color400 },
     NvimTreeFolderName = { fg = p.color300 },
     NvimTreeIndentMarker = { fg = p.color600 },
-    NvimTreeGitDeleted = { fg = groups.color200 },
+    NvimTreeGitDeleted = { fg = groups.git_delete },
     NvimTreeGitDirty = { fg = p.color200 },
-    NvimTreeGitIgnored = { fg = groups.git_ignore },
+    NvimTreeGitIgnored = { fg = groups.git_ignore or sign },
     NvimTreeGitMerge = { fg = groups.git_merge },
     NvimTreeGitNew = { fg = groups.git_add },
     NvimTreeGitRenamed = { fg = groups.git_rename },
@@ -269,7 +286,7 @@ function M.get(config)
 
     -- Nvim Cmp
     CmpItemAbbr = { fg = p.color200 },
-    CmpItemAbbrDeprecated = { fg = p.color700, style = 'strikethrough' },
+    CmpItemAbbrDeprecated = { fg = deprecated, style = 'strikethrough' },
     CmpItemAbbrMatch = { fg = p.color300 },
     CmpItemAbbrMatchFuzzy = { fg = p.color100 },
     CmpItemKind = { fg = p.primary },
@@ -283,9 +300,9 @@ function M.get(config)
     -- Saghen/blink.cmp
     BlinkCmpMenu = { bg = p.color800 },
     BlinkCmpMenuBorder = { fg = p.color600 },
-    BlinkCmpMenuSelection = "PmenuSel",
+    BlinkCmpMenuSelection = { link = 'PmenuSel' },
     BlinkCmpLabel = { fg = p.color300 },
-    BlinkCmpLabelDepricated = { fg = p.color700, style = 'strikethrough' },
+    BlinkCmpLabelDeprecated = { fg = deprecated, style = 'strikethrough' },
     BlinkCmpLabelMatch = { fg = p.color100 },
     BlinkCmpGhostText = { fg = p.color500 },
     BlinkCmpDoc = { bg = p.color800 },
@@ -315,7 +332,7 @@ function M.get(config)
     TelescopePreviewTitle = { fg = p.color100, bg = p.color700 },
     TelescopePromptTitle = { fg = p.color100, bg = p.color700 },
     TelescopeResultsDiffAdd = { fg = p.primary },
-    TelescopeResultsDiffChange = { fg = p.color600 },
+    TelescopeResultsDiffChange = { fg = sign },
     TelescopeResultsDiffDelete = { fg = p.primary },
 
     -- Dashboard
@@ -355,7 +372,7 @@ function M.get(config)
     HoverBorder = { link = 'SagaBorder' },
     -- rename
     RenameBorder = { link = 'SagaBorder' },
-    RenameNormal = { fg = p.color200, p.background2 },
+    RenameNormal = { fg = p.color200 },
     RenameMatch = { link = 'Search' },
     -- diagnostic
     DiagnosticBorder = { link = 'SagaBorder' },
@@ -385,22 +402,29 @@ function M.get(config)
     TerminalNormal = { link = 'SagaNormal' },
   }
 
-  vim.g.terminal_color_0 = p.color800
-  vim.g.terminal_color_8 = p.color300
-  vim.g.terminal_color_1 = p.primary
-  vim.g.terminal_color_9 = p.color300
-  vim.g.terminal_color_2 = p.color400
-  vim.g.terminal_color_10 = p.color500
-  vim.g.terminal_color_3 = p.warning
-  vim.g.terminal_color_11 = p.color300
-  vim.g.terminal_color_4 = p.color400
-  vim.g.terminal_color_12 = p.primary
-  vim.g.terminal_color_5 = p.primary
-  vim.g.terminal_color_13 = p.placeholder
-  vim.g.terminal_color_6 = p.color200
-  vim.g.terminal_color_14 = p.color200
-  vim.g.terminal_color_7 = p.color100
-  vim.g.terminal_color_15 = p.color100
+  if vim.tbl_contains(attributes, 'italic') then
+    -- Keep explicit overrides and follow the same links as the base captures.
+    -- The extra TypeScript captures stack above @type but below LSP tokens.
+    local overrides = config.highlight_groups
+    local function upright(name)
+      local color = overrides[name] or theme[name]
+      local seen = {}
+      while color and color.link and not seen[color.link] do
+        seen[color.link] = true
+        color = overrides[color.link] or theme[color.link]
+      end
+      local result = vim.deepcopy(color or {})
+      result.style = result.style and (result.style .. ',nocombine') or 'nocombine'
+      return result
+    end
+
+    theme['@yugen.constant'] = upright('@constant')
+    theme['@yugen.variable'] = upright('@variable')
+    for _, ft in ipairs({ 'typescript', 'typescriptreact' }) do
+      local source = overrides['@lsp.type.variable'] and '@lsp.type.variable' or '@variable'
+      theme['@lsp.type.variable.' .. ft] = upright(source)
+    end
+  end
 
   return theme
 end

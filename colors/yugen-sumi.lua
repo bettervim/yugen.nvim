@@ -1,0 +1,1 @@
+require('yugen').colorscheme 'sumi'
