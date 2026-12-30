@@ -1,128 +1,141 @@
-# yugen 🌌
+# Yugen
 
-**yugen** is a Neovim theme inspired by the profound beauty and depth of the concept of "yūgen." It provides a minimalist and aesthetically pleasing color scheme for coding, highlighting both subtle and profound elements in your workspace.
+Yugen is a theme for [Neovim](#neovim), [Rex Rune](#rex-rune), [Ghostty](#ghostty) and [Omarchy](#omarchy). Dark uses peach on black. Light uses copper on cream.
 
-<p align="center">
-  <img src="./_assets/cover.png" />
-</p>
+| Dark | Light |
+| --- | --- |
+| ![Dark with TypeScript](./_assets/editor/dark.png) | ![Light with TypeScript](./_assets/editor/light.png) |
 
-<details>
-<summary>More screenshots 🖼️ </summary>
-  
-![Preview 1](./_assets/preview-1.png)
-![Preview 2](./_assets/preview-2.png)
-![Preview 3](./_assets/preview-3.png)
+## Neovim
 
-</details>
+If you already use `bettervim/yugen.nvim`, keep your plugin spec. The default is still Dark with Classic syntax.
 
-## Installation 📦
-
-To use **yugen** in Neovim, follow the installation instructions below based on your preferred plugin manager.
-
-
-### Using [lazy.nvim](https://github.com/folke/lazy.nvim)
-
-Add the following line to your lazy configuration:
+For [lazy.nvim](https://lazy.folke.io/spec), add this spec and run `:Lazy sync`.
 
 ```lua
 {
-    'bettervim/yugen.nvim',
-    config = function()
-        vim.cmd.colorscheme('yugen')
-    end,
+  "bettervim/yugen.nvim",
+  config = function()
+    vim.cmd.colorscheme("yugen")
+  end,
 }
 ```
 
-Then, run the following in Neovim:
+Try `:colorscheme yugen-light` and `:colorscheme yugen-dark` in the same session. Use these commands to switch palettes. Changing `'background'` alone does not select a Yugen palette.
 
-```vim
-:Lazy sync
-```
-
-Add the line to your `init.vim` or `init.lua` to make it your default theme.
-
-## Variants 🎨
-
-Yugen tells syntax apart by shades of grey. The variants keep the grey canvas, the peach accent and the diagnostic colours, and change only types, constructors and keywords.
-
-| Variant | Colorscheme | Types | Keywords |
-|---|---|---|---|
-| Yugen | `yugen` | `#A9A9A9` | `#696969` |
-| Suna (砂, sand) | `yugen-suna` | `#C6B693` | `#9D7F6E` |
-| Sumi (墨, ink) | `yugen-sumi` | `#FAFAFA` italic | `#8A8A8A`, `function` and `return` in `#A9A9A9` |
-
-Each screenshot shows part of Yugen's own `lua/yugen/init.lua` next to a TypeScript file with types, enums, classes and imports.
-
-<details>
-<summary>Yugen</summary>
-
-![Yugen](./_assets/variants/yugen.png)
-
-</details>
-
-<details>
-<summary>Yugen Suna</summary>
-
-![Yugen Suna](./_assets/variants/yugen-suna.png)
-
-</details>
-
-<details>
-<summary>Yugen Sumi</summary>
-
-![Yugen Sumi](./_assets/variants/yugen-sumi.png)
-
-</details>
-
-Load a variant by name:
+To start in Light, put these lines inside the config function.
 
 ```lua
-vim.cmd.colorscheme('yugen-suna')
+require("yugen").setup({ variant = "light" })
+vim.cmd.colorscheme("yugen")
 ```
 
-Or pick it in `setup`, so `:colorscheme yugen` loads it:
+### Syntax styles
+
+Suna and Sumi change how the editor highlights types, constructors and keywords. Both keep the original Dark background, UI and diagnostics.
+
+| Suna · 砂 · sand | Sumi · 墨 · ink |
+| --- | --- |
+| ![Suna with TypeScript](./_assets/editor/suna.png) | ![Sumi with TypeScript](./_assets/editor/sumi.png) |
+
+| Command | Appearance | Types | Keywords |
+| --- | --- | --- | --- |
+| `:colorscheme yugen` | Configured appearance and style | Classic by default | Classic by default |
+| `:colorscheme yugen-dark` | Dark | `#A9A9A9` in Classic | `#696969` in Classic |
+| `:colorscheme yugen-light` | Light | `#241F1B` | `#594C42` |
+| `:colorscheme yugen-suna` | Dark | `#C6B693` | `#9D7F6E` |
+| `:colorscheme yugen-sumi` | Dark | Italic `#FAFAFA` | `#8A8A8A`, with `function` and `return` in `#A9A9A9` |
 
 ```lua
-require('yugen').setup({
-  variant = 'suna',
+require("yugen").setup({
+  variant = "dark",
+  syntax_style = "suna",
 })
+vim.cmd.colorscheme("yugen")
 ```
 
-### Custom variants
+The explicit Dark and Light commands keep your configured style when supported. Selecting Suna or Sumi with Light warns and uses Classic on cream. In TypeScript, PascalCase references can still look like types without LSP semantic tokens.
 
-A variant is a table with the roles it changes. The roles are listed in [`lua/yugen/spec.lua`](./lua/yugen/spec.lua).
+### Custom colors
+
+Define a style in `variants` and select it with `syntax_style`. The [syntax spec](./lua/yugen/spec.lua) runs before your `on_colors` callback. Use `highlight_groups` for final overrides.
 
 ```lua
-require('yugen').setup({
-  variant = 'mine',
+require("yugen").setup({
+  syntax_style = "mine",
   variants = {
     mine = {
-      -- Yugen with brighter keywords and italic types
-      syntax = { keyword = '#8A8A8A' },
-      styles = { type = 'italic' },
+      syntax = { keyword = "#8A8A8A" },
+      styles = { type = "italic" },
     },
   },
-  -- or change roles of any variant before the highlights are set
   on_colors = function(spec)
     spec.syntax.keyword_flow = spec.syntax.keyword
   end,
 })
+vim.cmd.colorscheme("yugen")
 ```
 
-### Adding a variant
+Reload with `:colorscheme yugen`. Custom styles share this entry point. The original `dark_variant = "main"` setting still works. The preview syntax `variant = "suna"` also works.
 
-Built-in variants live in `lua/yugen/variants/`, with a `colors/yugen-<name>.lua` file that calls `require('yugen').colorscheme '<name>'`. To keep Yugen's identity, a new variant should follow these rules:
+`require("yugen.palette")` exposes the active palette, including `color100` through `color800` and `primary`. The lualine theme is `yugen`. Dark keeps its original Neovim terminal colors. New terminal themes use a broader ANSI palette so command output can distinguish red, green and blue.
 
-- Change only types, constructors and keywords. The greys, the peach and the diagnostic colours stay.
-- WCAG contrast of at least 4.5:1 against `#000000`, with keywords darker than the text (`#D4D4D4`).
-- No collision with a diagnostic colour (error `#F57A7A`, warning `#FFF2AF`, hint `#7EAB8E`). A colour collides when its OKLab distance (x100) is under 15 and its OKLCH hue is within 25°.
-- Low chroma. The peach and the diagnostic colours are the only vivid ones.
+## Ghostty
 
-## Credits 👤
+From the repository root, copy both [standalone themes](./ports/ghostty/) into Ghostty's theme directory.
 
-This theme started as a fork of [poimandres.nvim](https://github.com/olivercederborg/poimandres.nvim), and its foundation is still used by the theme. A big thanks to the original creators for their amazing work and inspiration.
+```sh
+themes="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes"
+mkdir -p "$themes"
+cp -i "ports/ghostty/Yugen Dark" "ports/ghostty/Yugen Light" "$themes/"
+```
 
+Set this line in your Ghostty configuration to follow the system appearance.
 
-## License ⚖️
+```ini
+theme = light:Yugen Light,dark:Yugen Dark
+```
 
-yugen is licensed under the MIT License. See the [LICENSE](https://github.com/bettervim/yugen).
+For a fixed appearance, use `theme = Yugen Dark` or `theme = Yugen Light`. Reload the configuration. Run `ghostty +validate-config` and inspect `ghostty +show-config`. Explicit color settings can override a [Ghostty theme](https://ghostty.org/docs/features/theme). Check for a generated Omarchy include if the colors differ.
+
+## Rex Rune
+
+Copy the two [native TOML files](./ports/rex-rune/) into the `themes` directory beside the active `workspace.json`. These commands use the default location on Linux.
+
+```sh
+themes="${XDG_CONFIG_HOME:-$HOME/.config}/rex-rune/themes"
+mkdir -p "$themes"
+cp -i ports/rex-rune/yugen-dark.toml ports/rex-rune/yugen-light.toml "$themes/"
+```
+
+Reopen **Settings → Interface → Appearance** and select **Yugen Dark** or **Yugen Light**. To switch automatically, enable **Match system appearance** and choose both slots. Select **Follow chrome** for the terminal. [Rex Rune](https://github.com/shuv1337/rex-rune/blob/a44db8e/docs/configuration.md#themes) stores these choices as `custom:yugen-dark` and `custom:yugen-light`.
+
+## Omarchy
+
+| Dark | Light |
+| --- | --- |
+| ![Dark desktop mockup](./ports/omarchy/yugen-dark/preview.png) | ![Light desktop mockup](./ports/omarchy/yugen-light/preview.png) |
+
+Each directory under [ports/omarchy](./ports/omarchy/) is a complete theme. The previews illustrate the palette and wallpaper. From the repository root, link both directories to try a checkout on Linux. Use unused destination names.
+
+```sh
+themes="$HOME/.config/omarchy/themes"
+mkdir -p "$themes"
+ln -sT "$PWD/ports/omarchy/yugen-dark" "$themes/yugen-dark"
+ln -sT "$PWD/ports/omarchy/yugen-light" "$themes/yugen-light"
+omarchy theme set yugen-light
+```
+
+Switch back with `omarchy theme set yugen-dark`. For a standalone installation, extract the [Omarchy archive](./docs/development.md#packages) into the same themes directory instead of creating links. The Git installer expects one theme at the repository root. Pointing it at this repository will not select either subdirectory.
+
+Omarchy 4.0.3 generates an Aether configuration for Neovim from `colors.toml`. For the exact Yugen highlights, install the Neovim plugin and select the matching colorscheme in your editor configuration. [See the integration notes](./docs/development.md#omarchy-and-neovim).
+
+## Development and credits
+
+See [generation, validation and packaging](./docs/development.md). The generated files are committed. You can use every theme without Python.
+
+Yugen started as a fork of [poimandres.nvim](https://github.com/olivercederborg/poimandres.nvim). Iago Laguna contributed the [highlight fixes, syntax roles, Suna, Sumi and documentation](https://github.com/bettervim/yugen.nvim/issues/14). His [original comparison screenshots](./_assets/variants/) show the earlier API. The Omarchy wallpapers were generated with OpenAI ImageGen.
+
+## License
+
+MIT.
