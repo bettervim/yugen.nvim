@@ -29,9 +29,9 @@ yugen.command = {
 }
 
 yugen.inactive = {
-	a = { fg = palette.blueGray3, bg = palette.background1, gui = 'bold' },
-	b = { fg = palette.blueGray3, bg = palette.background1 },
-	c = { fg = palette.blueGray3, bg = palette.none },
+	a = { fg = palette.color400, bg = palette.color700, gui = 'bold' },
+	b = { fg = palette.color400, bg = palette.color700 },
+	c = { fg = palette.color400, bg = palette.none },
 }
 
 return yugen
