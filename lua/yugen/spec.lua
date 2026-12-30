@@ -1,23 +1,12 @@
 local M = {}
 
--- Maps palette colours to the syntax roles the theme uses. A variant overrides
--- these roles and nothing else, so the UI keeps Yugen's greys.
-function M.get(p, variant)
-  local spec = {
-    syntax = {
-      type = p.color300,
-      constructor = p.color500,
-      keyword = p.color400,
-      -- `function` and `return`
-      keyword_flow = p.color300,
-    },
-    styles = {
-      -- style for types and constructors, e.g. 'italic'
-      type = nil,
-    },
-  }
-
-  return vim.tbl_deep_extend('force', spec, variant or {})
+-- Each load owns its syntax and style tables, including the Classic defaults.
+-- on_colors can edit them without changing the next load.
+function M.get(p, style)
+  return vim.tbl_deep_extend('force', {
+    syntax = vim.deepcopy(p.syntax),
+    styles = {},
+  }, vim.deepcopy(style or {}))
 end
 
 return M

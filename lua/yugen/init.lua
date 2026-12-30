@@ -4,8 +4,8 @@ local M = {}
 
 local config = {
   bold_vert_split = false,
-  -- 'default', a built-in variant ('suna', 'sumi') or a key of `variants`
-  variant = 'default',
+  variant = 'dark',
+  syntax_style = 'classic',
   -- custom variants, e.g. { mine = { syntax = { type = '#C6B693' } } }
   -- see lua/yugen/spec.lua for the roles a variant can change
   variants = {},
@@ -18,7 +18,7 @@ local config = {
 
   groups = {
     background = 'color800',
-    panel = 'color800',
+    panel = 'panel',
     border = 'color600',
     comment = 'color500',
     link = 'color200',
@@ -30,10 +30,8 @@ local config = {
     warn = 'warning',
 
     git_add = 'color200',
-    git_change = 'color600',
     git_delete = 'color200',
     git_dirty = 'color200',
-    git_ignore = 'color600',
     git_merge = 'color200',
     git_rename = 'color200',
     git_stage = 'color200',
@@ -52,7 +50,18 @@ local config = {
 }
 
 function M.setup(opts)
-  opts = opts or {}
+  opts = vim.deepcopy(opts or {})
+  -- In the original variants preview, variant selected a Dark syntax style.
+  if opts.variant and opts.variant ~= 'dark' and opts.variant ~= 'light' then
+    local name = opts.variant
+    if name == 'default' or name == 'main' then
+      name = 'classic'
+    end
+    opts.syntax_style = opts.syntax_style or name
+    opts.variant = 'dark'
+  elseif opts.variant == nil and opts.dark_variant == 'main' then
+    opts.variant = 'dark'
+  end
 
   if opts.groups and type(opts.groups.headings) == 'string' then
     opts.groups.headings = {
@@ -68,49 +77,84 @@ function M.setup(opts)
   config = vim.tbl_deep_extend('force', config, opts)
 end
 
-local function get_variant(name)
-  if name == 'default' then
+local function get_style(appearance, style)
+  if style == 'classic' then
     return {}
   end
-
-  if config.variants[name] then
-    return config.variants[name]
+  if style == 'suna' or style == 'sumi' then
+    if appearance == 'dark' then
+      return require('yugen.variants.' .. style)
+    end
+    vim.notify(('yugen: %s is only available in Dark, using Classic'):format(style), vim.log.levels.WARN)
+  elseif config.variants[style] then
+    return config.variants[style]
+  else
+    vim.notify(("yugen: unknown syntax style '%s', using Classic"):format(style), vim.log.levels.WARN)
   end
-
-  local ok, variant = pcall(require, 'yugen.variants.' .. name)
-  if ok then
-    return variant
-  end
-
-  vim.notify(string.format("yugen: unknown variant '%s'", name), vim.log.levels.WARN)
-  return nil
+  return {}
 end
 
----@param variant? string 'default', 'suna', 'sumi' or a custom variant
-function M.colorscheme(variant)
-  local name = variant or config.variant
-  local spec = get_variant(name)
-  if spec == nil then
-    name, spec = 'default', {}
+local function select_theme(entry)
+  if entry == 'dark' or entry == 'light' then
+    return entry, config.syntax_style, 'yugen-' .. entry
+  elseif entry == 'suna' or entry == 'sumi' then
+    return 'dark', entry, 'yugen-' .. entry
+  end
+  return config.variant, entry or config.syntax_style, 'yugen'
+end
+
+-- Dark predates the cross-platform terminal palette. Preserve :terminal colors
+-- for users of the original scheme and its two syntax styles.
+local function legacy_ansi(p)
+  return {
+    p.color800, p.primary, p.color400, p.warning, p.color400, p.primary, p.color200, p.color100,
+    p.color300, p.color300, p.color500, p.color300, p.primary, p.placeholder, p.color200, p.color100,
+  }
+end
+
+local active
+function M.colorscheme(entry)
+  local appearance, style, name = select_theme(entry)
+  local p = vim.deepcopy(require('yugen.palettes.' .. appearance))
+  if appearance == 'dark' then
+    p.ansi = legacy_ansi(p)
+  end
+  local theme = require('yugen.theme').get(config, get_style(appearance, style), p, appearance)
+  local commands = {}
+  for group, color in pairs(vim.tbl_extend('force', theme, config.highlight_groups)) do
+    commands[#commands + 1] = utils.highlight_command(group, color, p)
   end
 
-  if vim.g.colors_name then
+  -- Keep the previous scheme intact until the callback and validation succeed.
+  -- Unset the name before changing background to avoid reloading the old theme.
+  local previous = vim.g.colors_name
+  vim.g.colors_name = nil
+  -- With :set background, Neovim reloads the current file and drops
+  -- g:colors_name if that file tries to undo the option change.
+  if not (previous == name and active == appearance and vim.o.background ~= appearance) then
+    vim.o.background = appearance
+    active = appearance
+  else
+    active = nil
+  end
+  if previous then
     vim.cmd 'hi clear'
   end
+  vim.o.termguicolors = true
+  vim.g.colors_name = name
 
-  vim.opt.termguicolors = true
-  vim.g.colors_name = name == 'default' and 'yugen' or 'yugen-' .. name
-
-  local theme = require('yugen.theme').get(config, spec)
-
-  for group, color in pairs(theme) do
-    if config.highlight_groups[group] == nil then
-      utils.highlight(group, color)
-    end
+  local palette = require 'yugen.palette'
+  for key, value in pairs(p) do
+    palette[key] = value
   end
-
-  for group, color in pairs(config.highlight_groups) do
-    utils.highlight(group, color)
+  if package.loaded['lualine.themes.yugen'] then
+    require('yugen.lualine')(palette, package.loaded['lualine.themes.yugen'])
+  end
+  for i, color in ipairs(p.ansi) do
+    vim.g['terminal_color_' .. (i - 1)] = color
+  end
+  for _, command in ipairs(commands) do
+    vim.cmd(command)
   end
 end
 
