@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "colors", "roles", "ansi"],
+  "properties": {
+    "$schema": { "const": "./schema.json" },
+    "mode": { "enum": ["dark", "light"] },
+    "colors": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$",
+        "maxLength": 7
+      }
+    },
+    "roles": {
+      "type": "object",
+      "required": [
+        "surface.canvas", "surface.panel", "surface.inset", "surface.raised",
+        "border.subtle", "border.strong",
+        "text.strong", "text.primary", "text.secondary", "text.dim", "text.comment",
+        "accent.text", "accent.fill", "accent.on_fill",
+        "selection.background", "selection.foreground",
+        "cursor.background", "cursor.foreground",
+        "diagnostic.error", "diagnostic.success", "diagnostic.warning",
+        "syntax.type", "syntax.constructor", "syntax.keyword", "syntax.keyword_flow",
+        "editor.placeholder"
+      ],
+      "maxProperties": 26,
+      "additionalProperties": { "$ref": "#/$defs/name" }
+    },
+    "ansi": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/name" }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+  }
+}
