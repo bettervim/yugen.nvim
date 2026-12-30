@@ -20,6 +20,8 @@ function M.get(config, variant)
   styles.nc_background = (config.dim_nc_background and not config.transparent and groups.panel)
       or styles.background
 
+  local normal = (config.highlight_groups or {}).Normal or { fg = p.color200, bg = styles.background }
+
   theme = {
     ColorColumn = { bg = p.placeholder },
     Conceal = { fg = p.color200, bg = p.none },
@@ -49,7 +51,7 @@ function M.get(config, variant)
     ModeMsg = { fg = p.color200 },
     MoreMsg = { fg = p.color200 },
     NonText = { fg = p.color500 },
-    Normal = { fg = p.color200, bg = styles.background },
+    Normal = normal,
     NormalFloat = { fg = p.color200, bg = styles.float_background },
     NormalNC = { fg = p.color200, bg = styles.nc_background },
     NvimInternalError = { fg = p.error, bg = p.color700 },
@@ -84,7 +86,7 @@ function M.get(config, variant)
 
     Constant = { fg = p.color200 },
     String = { fg = p.primary },
-    Character = { fg = p.color200 },
+    Character = { fg = normal.fg },
     Number = { fg = p.primary },
     Boolean = { fg = p.primary },
     Float = { fg = p.primary },
@@ -247,7 +249,7 @@ function M.get(config, variant)
     NvimTreeFolderIcon = { fg = p.color400 },
     NvimTreeFolderName = { fg = p.color300 },
     NvimTreeIndentMarker = { fg = p.color600 },
-    NvimTreeGitDeleted = { fg = p.color200 },
+    NvimTreeGitDeleted = { fg = groups.git_delete },
     NvimTreeGitDirty = { fg = p.color200 },
     NvimTreeGitIgnored = { fg = groups.git_ignore },
     NvimTreeGitMerge = { fg = groups.git_merge },
