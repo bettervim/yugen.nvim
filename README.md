@@ -1,4 +1,4 @@
-<h1 align="center"><a href="./_assets/brand/curva.png"><img src="./_assets/brand/header.png" width="900" alt="Yugen"></a></h1>
+<p align="center"><img src="./_assets/brand/header.png" width="900" alt="yugen"></p>
 
 <p align="center">
   <a href="#neovim">Neovim</a> · <a href="#rex-rune">Rex Rune</a> · <a href="#ghostty">Ghostty</a> · <a href="#omarchy">Omarchy</a>
