@@ -14,18 +14,18 @@ local function rgb(color)
   return { byte(color, 16), byte(color, 8), byte(color, 0) }
 end
 
-local function parse_color(color)
-  if color == nil then
-    return print 'invalid color'
+local function parse_color(color, palette)
+  palette = palette or require 'yugen.palette'
+  local value = palette[color:lower()] or color
+  if value:lower() == 'none' then
+    return 'NONE'
   end
-
-  color = color:lower()
-
-  if not color:find '#' and color ~= 'none' then
-    color = require('yugen.palette')[color] or vim.api.nvim_get_color_by_name(color)
+  if value:match('^#%x%x%x%x%x%x$') then
+    return value
   end
-
-  return color
+  local code = vim.api.nvim_get_color_by_name(value)
+  assert(code >= 0, 'yugen: invalid color ' .. value)
+  return string.format('#%06X', code)
 end
 
 ---@param fg string foreground color
@@ -43,19 +43,34 @@ utils.blend = function(fg, bg, alpha)
   return string.format('#%02X%02X%02X', blend_channel(1), blend_channel(2), blend_channel(3))
 end
 
----@param group string
----@param color table<string, string>
-utils.highlight = function(group, color)
-  local style = color.style and 'gui=' .. color.style or 'gui=NONE'
-  local fg = color.fg and 'guifg=' .. parse_color(color.fg) or 'guifg=NONE'
-  local bg = color.bg and 'guibg=' .. parse_color(color.bg) or 'guibg=NONE'
-  local sp = color.sp and 'guisp=' .. parse_color(color.sp) or ''
+local attributes = {
+  bold = true, italic = true, reverse = true, inverse = true, standout = true, none = true,
+  underline = true, undercurl = true, underdouble = true, underdotted = true, underdashed = true,
+  strikethrough = true, nocombine = true,
+}
 
-  vim.cmd(string.format('highlight %s %s %s %s %s', group, style, fg, bg, sp))
-
+-- Keep :highlight semantics, including the default terminal attributes.
+function utils.highlight_command(group, color, p)
+  assert(group:match('^[@%w_.-]+$'), 'yugen: invalid highlight group ' .. group)
   if color.link then
-    vim.cmd(string.format('highlight! link %s %s', group, color.link))
+    assert(color.link:match('^[@%w_.-]+$'), 'yugen: invalid highlight link ' .. color.link)
   end
+  local style = color.style or 'NONE'
+  for attribute in (style .. ','):gmatch('([^,]*),') do
+    assert(attributes[attribute:lower()], 'yugen: invalid attribute ' .. attribute)
+  end
+  local fg = color.fg and parse_color(color.fg, p) or 'NONE'
+  local bg = color.bg and parse_color(color.bg, p) or 'NONE'
+  local sp = color.sp and ' guisp=' .. parse_color(color.sp, p) or ''
+  local command = ('highlight %s gui=%s guifg=%s guibg=%s%s'):format(group, style, fg, bg, sp)
+  if color.link then
+    command = command .. ('\nhighlight! link %s %s'):format(group, color.link)
+  end
+  return command
+end
+
+function utils.highlight(group, color)
+  vim.cmd(utils.highlight_command(group, color))
 end
 
 return utils
