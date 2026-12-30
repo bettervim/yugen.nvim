@@ -4,7 +4,13 @@ local M = {}
 
 local config = {
   bold_vert_split = false,
-  dark_variant = 'main',
+  -- 'default', a built-in variant ('suna', 'sumi') or a key of `variants`
+  variant = 'default',
+  -- custom variants, e.g. { mine = { syntax = { type = '#C6B693' } } }
+  -- see lua/yugen/spec.lua for the roles a variant can change
+  variants = {},
+  -- called with the spec before the highlights are set, to change any role
+  on_colors = function(spec) end,
   transparent = false,
   transparent_statusline = false,
   disable_italics = false,
@@ -59,19 +65,43 @@ function M.setup(opts)
     }
   end
 
-  config.user_variant = opts.dark_variant or nil
   config = vim.tbl_deep_extend('force', config, opts)
 end
 
-function M.colorscheme()
+local function get_variant(name)
+  if name == 'default' then
+    return {}
+  end
+
+  if config.variants[name] then
+    return config.variants[name]
+  end
+
+  local ok, variant = pcall(require, 'yugen.variants.' .. name)
+  if ok then
+    return variant
+  end
+
+  vim.notify(string.format("yugen: unknown variant '%s'", name), vim.log.levels.WARN)
+  return nil
+end
+
+---@param variant? string 'default', 'suna', 'sumi' or a custom variant
+function M.colorscheme(variant)
+  local name = variant or config.variant
+  local spec = get_variant(name)
+  if spec == nil then
+    name, spec = 'default', {}
+  end
+
   if vim.g.colors_name then
     vim.cmd 'hi clear'
   end
 
   vim.opt.termguicolors = true
-  vim.g.colors_name = 'yugen'
+  vim.g.colors_name = name == 'default' and 'yugen' or 'yugen-' .. name
 
-  local theme = require('yugen.theme').get(config)
+  local theme = require('yugen.theme').get(config, spec)
 
   for group, color in pairs(theme) do
     if config.highlight_groups[group] == nil then

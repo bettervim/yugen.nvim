@@ -1,8 +1,9 @@
 local M = {}
 
-function M.get(config)
+function M.get(config, variant)
   local p = require 'yugen.palette'
-  local s = require('yugen.spec').get(p)
+  local s = require('yugen.spec').get(p, variant)
+  config.on_colors(s)
 
   local theme = {}
   local groups = config.groups or {}
@@ -12,6 +13,10 @@ function M.get(config)
     background = (config.transparent and p.none) or groups.background,
     float_background = (config.transparent_statusline and p.none) or groups.panel,
   }
+  styles.type = s.styles.type
+  if config.disable_italics and styles.type == 'italic' then
+    styles.type = nil
+  end
   styles.nc_background = (config.dim_nc_background and not config.transparent and groups.panel)
       or styles.background
 
@@ -98,7 +103,7 @@ function M.get(config)
     PreProc = { fg = p.color200 },
     Include = { fg = p.primary },
 
-    Type = { fg = s.syntax.type },
+    Type = { fg = s.syntax.type, style = styles.type },
 
     Special = { fg = p.color200 },
     Tag = { fg = p.primary },
@@ -152,7 +157,7 @@ function M.get(config)
     ['@constant.falsy'] = { fg = p.primary },
     ['@constant.rescript'] = { fg = p.primary },
     ['@constant'] = { link = 'Constant' },
-    ['@constructor'] = { fg = s.syntax.constructor },
+    ['@constructor'] = { fg = s.syntax.constructor, style = styles.type },
     ['field'] = { fg = p.color200 },
     ['@function.builtin'] = { fg = p.color300 },
     ['@function'] = { link = 'Function' },
@@ -385,6 +390,14 @@ function M.get(config)
     TerminalBorder = { link = 'SagaBorder' },
     TerminalNormal = { link = 'SagaNormal' },
   }
+
+  -- Treesitter captures every capitalised identifier as @type (`ACCESS_COOKIE`,
+  -- `const Store`), and Neovim combines the style of stacked highlights, so an
+  -- italic Type leaks into variable names. `nocombine` keeps them upright.
+  if styles.type == 'italic' then
+    theme['@constant'] = { fg = p.color200, style = 'nocombine' }
+    theme['@lsp.type.variable'] = { fg = p.color200, style = 'nocombine' }
+  end
 
   vim.g.terminal_color_0 = p.color800
   vim.g.terminal_color_8 = p.color300
