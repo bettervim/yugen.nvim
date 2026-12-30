@@ -1,6 +1,10 @@
-# Yugen
+<h1 align="center"><a href="./_assets/brand/curva.png"><img src="./_assets/brand/header.png" width="900" alt="Yugen"></a></h1>
 
-Yugen is a theme for [Neovim](#neovim), [Rex Rune](#rex-rune), [Ghostty](#ghostty) and [Omarchy](#omarchy). Dark uses peach on black. Light uses copper on cream.
+<p align="center">
+  <a href="#neovim">Neovim</a> · <a href="#rex-rune">Rex Rune</a> · <a href="#ghostty">Ghostty</a> · <a href="#omarchy">Omarchy</a>
+</p>
+
+Yugen pairs peach with black in Dark and copper with cream in Light.
 
 | Dark | Light |
 | --- | --- |
@@ -134,7 +138,7 @@ Omarchy 4.0.3 generates an Aether configuration for Neovim from `colors.toml`. F
 
 See [generation, validation and packaging](./docs/development.md). The generated files are committed. You can use every theme without Python.
 
-Yugen started as a fork of [poimandres.nvim](https://github.com/olivercederborg/poimandres.nvim). Iago Laguna contributed the [highlight fixes, syntax roles, Suna, Sumi and documentation](https://github.com/bettervim/yugen.nvim/issues/14). His [original comparison screenshots](./_assets/variants/) show the earlier API. The Omarchy wallpapers were generated with OpenAI ImageGen.
+Yugen started as a fork of [poimandres.nvim](https://github.com/olivercederborg/poimandres.nvim). Iago Laguna contributed the [highlight fixes, syntax roles, Suna, Sumi and documentation](https://github.com/bettervim/yugen.nvim/issues/14). His [original comparison screenshots](./_assets/variants/) show the earlier API. The Curva illustration and Omarchy wallpapers were generated with OpenAI ImageGen. The header uses [Fraunces](https://github.com/undercasetype/Fraunces).
 
 ## License
 
